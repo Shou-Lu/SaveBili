@@ -173,9 +173,9 @@ class SaveAnyBilibiliDownloader(Star):
         self._recent_requests = {}
         self._pending_downloads = {}
         self._pending_ttl = 1800
-        self._bd_seq = {}
-        self._bd_history = {}
-        self._bd_history_ttl = 86400
+        self._history_seq = {}
+        self._history_records = {}
+        self._history_ttl = 86400
 
     # ============ 数据目录 ============
     PLUGIN_DIR_NAME = "astrbot_plugin_bili_downloader"
@@ -388,7 +388,7 @@ class SaveAnyBilibiliDownloader(Star):
                 entry.get("url") or "",
                 entry.get("kind") or "",
             )
-        pending_id = f"bd{history_num}"
+        pending_id = str(history_num)
         item = dict(entry)
         item.update({
             "id": pending_id,
@@ -402,20 +402,20 @@ class SaveAnyBilibiliDownloader(Star):
             del items[:-10]
         return pending_id
 
-    # ============ 解析历史（/bd list） ============
+    # ============ 解析历史（/list） ============
     def _cleanup_history(self, session: str) -> None:
         now = time.time()
         records = [
-            rec for rec in self._bd_history.get(session, [])
-            if now - rec.get("created", 0) <= self._bd_history_ttl
+            rec for rec in self._history_records.get(session, [])
+            if now - rec.get("created", 0) <= self._history_ttl
         ]
-        self._bd_history[session] = records[-20:]
+        self._history_records[session] = records[-20:]
 
     def _record_history(self, event: AstrMessageEvent, name: str, url: str, kind: str) -> int:
         session = self._session_key(event)
         self._cleanup_history(session)
-        seq = int(self._bd_seq.get(session, 0)) + 1
-        self._bd_seq[session] = seq
+        seq = int(self._history_seq.get(session, 0)) + 1
+        self._history_seq[session] = seq
         record = {
             "num": seq,
             "name": re.sub(r"\s+", " ", str(name or "")).strip()[:80] or "未命名",
@@ -424,7 +424,7 @@ class SaveAnyBilibiliDownloader(Star):
             "status": "待下载",
             "created": time.time(),
         }
-        history = self._bd_history.setdefault(session, [])
+        history = self._history_records.setdefault(session, [])
         history.append(record)
         if len(history) > 20:
             del history[:-20]
@@ -433,7 +433,7 @@ class SaveAnyBilibiliDownloader(Star):
     def _find_history(self, event: AstrMessageEvent, number: int):
         session = self._session_key(event)
         self._cleanup_history(session)
-        for record in self._bd_history.get(session, []):
+        for record in self._history_records.get(session, []):
             if int(record.get("num", -1)) == number:
                 return record
         return None
@@ -446,12 +446,12 @@ class SaveAnyBilibiliDownloader(Star):
     @staticmethod
     def _is_history_request(message: str) -> bool:
         text = (message or "").strip().strip("。.!！?？、,，")
-        return bool(re.match(r"^/?bd\s*(?:list|列表|历史|history)$", text, re.I))
+        return bool(re.match(r"^/?(?:list|列表|历史|history)$", text, re.I))
 
     async def _handle_history(self, event: AstrMessageEvent):
         session = self._session_key(event)
         self._cleanup_history(session)
-        records = self._bd_history.get(session, [])
+        records = self._history_records.get(session, [])
         if not records:
             yield event.plain_result("本会话还没有解析记录。")
             return
@@ -466,12 +466,12 @@ class SaveAnyBilibiliDownloader(Star):
                 lines.append(f"{record.get('num')}. {name} + {url}（{status}）")
             else:
                 lines.append(f"{record.get('num')}. {name}（{status}）")
-        lines.append("发送 /bdN 可下载标记为「待下载」的内容。")
+        lines.append("发送 /get N 可下载标记为「待下载」的内容。")
         yield event.plain_result("\n".join(lines))
 
     @staticmethod
-    def _pending_hint(pending_id: str, label: str = "视频文件") -> str:
-        return f"💡 回复「下载」或发送 /{pending_id} 可获取{label}\n发送 /bd list 查看解析历史"
+    def _pending_hint(number: str, label: str = "视频文件") -> str:
+        return f"💡 回复「下载」或发送 /get {number} 可获取{label}\n发送 /list 查看解析历史"
 
     def _has_pending(self, event: AstrMessageEvent) -> bool:
         session = self._session_key(event)
@@ -500,19 +500,14 @@ class SaveAnyBilibiliDownloader(Star):
 
     @staticmethod
     def _parse_pending_request(message: str) -> Optional[int]:
-        """解析「下载」/「/bd1」/「/bd 1」等请求，返回编号；0 表示最近一条。"""
+        """解析「下载」/「/get 1」/「/get」等请求，返回编号；0 表示最近一条。"""
         text = (message or "").strip()
         if not text:
             return None
         text = text.strip("。.!！?？、,，")
-        match = re.match(r"^/?bd(\d+)$", text, re.I)
-        if match:
-            return int(match.group(1))
-        match = re.match(r"^/?bd(?:\s+(\d+))?$", text, re.I)
+        match = re.match(r"^/?(?:get|获取|下载视频|下载吧|下载)\s*(\d+)?$", text, re.I)
         if match:
             return int(match.group(1)) if match.group(1) else 0
-        if text in ("下载", "下载吧", "下载视频", "/下载", "/下载吧"):
-            return 0
         return None
 
     @staticmethod
@@ -1288,7 +1283,7 @@ class SaveAnyBilibiliDownloader(Star):
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def on_message(self, event: AstrMessageEvent):
         message = event.message_str.strip()
-        # /bd list 查看本会话解析历史；不需要 @
+        # /list 查看本会话解析历史；不需要 @
         if self._is_history_request(message):
             try:
                 async for result in self._handle_history(event):
@@ -1297,7 +1292,7 @@ class SaveAnyBilibiliDownloader(Star):
                 event.stop_event()
             return
 
-        # 先处理「下载」/「/bd1」这类针对已解析内容的指令；即使群里没有 @ 也生效
+        # 先处理「下载」/「/get 1」这类针对已解析内容的指令；即使群里没有 @ 也生效
         pending_request = self._parse_pending_request(message)
         if pending_request is not None and (pending_request > 0 or self._has_pending(event)):
             try:
@@ -1698,7 +1693,7 @@ class SaveAnyBilibiliDownloader(Star):
                 return
             info = {"type": "ytdlp", "id": target}
 
-        # 解析始终可用；显式指令（/saveany、/bd）可以绕过群聊的“默认下载”限制
+        # 解析始终可用；显式指令（/saveany、/get）可以绕过群聊的“默认下载”限制
         allow_download = (not parse_only) and (explicit or self.is_download_allowed(event))
         deny_note = "" if allow_download else self.build_download_denied_note(parse_only)
         if deny_note and not parse_only:
