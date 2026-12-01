@@ -532,7 +532,7 @@ class SaveAnyBilibiliDownloader(Star):
             "请提供视频链接或 B 站 BV 号。",
             "B 站：视频、番剧、专栏、动态、收藏夹、合集。",
             f"多平台：{SUPPORTED_PLATFORM_TEXT}。",
-            "指令：/saveany <链接> 解析并下载；/parse <链接> 仅解析；/groupid 查看群号。",
+            "指令：/savebili <链接> 解析并下载；/parse <链接> 仅解析；/groupid 查看群号。",
         ]
         if not ytdlp_available():
             lines.append("提示：当前环境未安装 yt-dlp，多平台下载暂不可用。")
@@ -1152,8 +1152,8 @@ class SaveAnyBilibiliDownloader(Star):
         """优先从指令参数找目标，找不到再扫整条消息。"""
         return self.extract_media_target(url) or self.extract_media_target(event.message_str)
 
-    @filter.command("saveany")
-    async def saveany(self, event: AstrMessageEvent, url: str = ""):
+    @filter.command("savebili")
+    async def savebili(self, event: AstrMessageEvent, url: str = ""):
         # 注意：不能在第一个 yield 之前调用 event.stop_event()。
         # AstrBot 的调度器检测到 is_stopped() 后会 break，不再恢复这个生成器，
         # 于是 yield 之后的下载/发送全部不会执行（表现就是“卡住没反应”）。
@@ -1202,7 +1202,7 @@ class SaveAnyBilibiliDownloader(Star):
                 status = str(record.get("status") or "")
                 if status in ("已下载", "已保存", "已发送"):
                     yield event.plain_result(
-                        "该内容已经处理过；如需重新获取，请重新发送链接或使用 /saveany。"
+                        "该内容已经处理过；如需重新获取，请重新发送链接或使用 /savebili。"
                     )
                 elif status == "待下载":
                     yield event.plain_result("该解析结果已过期，请重新发送链接。")
@@ -1309,7 +1309,7 @@ class SaveAnyBilibiliDownloader(Star):
         if not is_wake and not (self.parse_all_group_messages and group_id):
             return
         # 指令交给对应的指令处理器；唤醒前缀被框架剥离后消息可能以指令名开头
-        if re.match(r"^/?(?:saveany|parse|解析|groupid|群号)(?:\s|$)", message):
+        if re.match(r"^/?(?:savebili|parse|解析|groupid|群号)(?:\s|$)", message):
             return
         target = self.extract_media_target(message)
         if not target:
@@ -1693,7 +1693,7 @@ class SaveAnyBilibiliDownloader(Star):
                 return
             info = {"type": "ytdlp", "id": target}
 
-        # 解析始终可用；显式指令（/saveany、/get）可以绕过群聊的“默认下载”限制
+        # 解析始终可用；显式指令（/savebili、/get）可以绕过群聊的“默认下载”限制
         allow_download = (not parse_only) and (explicit or self.is_download_allowed(event))
         deny_note = "" if allow_download else self.build_download_denied_note(parse_only)
         if deny_note and not parse_only:

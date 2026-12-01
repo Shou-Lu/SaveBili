@@ -52,7 +52,7 @@
     "options": ["all", "whitelist", "blacklist"],
     "labels": ["全部群聊允许", "仅白名单群聊", "黑名单群聊禁止"],
     "subtitles": ["任何群都可以下载", "只有列表中的群可以下载", "列表中的群不能下载"],
-    "hint": "解析始终可用；该开关只影响自动下载。未开启时仍可用 /get N 或 /saveany 显式下载。"
+    "hint": "解析始终可用；该开关只影响自动下载。未开启时仍可用 /get N 或 /savebili 显式下载。"
   },
   "group_download_list": {
     "type": "list",
