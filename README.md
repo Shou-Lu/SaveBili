@@ -38,6 +38,7 @@
 - 未开启默认下载时，用户仍可用 `/get 1` 或回复「下载」使用已解析结果，也可以直接用 `/savebili` 显式下载。
 - `private_download_enabled` 控制私聊是否允许默认下载。
 - `parse_all_group_messages` 开启后，群聊里不 @ 机器人也会解析视频链接；此时只解析并缓存，回复「下载」或发送 `/get 1` 即可下载。
+- `auto_download_groups` 是自动下载群白名单：列表中的群检测到视频链接会直接解析并下载，不需要 @ 机器人或发送指令，请谨慎添加。
 - `/list` 显示最近 20 条本会话解析记录（内存缓存，24 小时内有效），状态包括「待下载」「已下载」「已保存」「已发送」「下载失败」。
 
 ### 自定义解析文本
@@ -161,6 +162,7 @@ QQ 官方机器人接入方式：
 - `ytdlp_allow_any_site`：允许任意 yt-dlp 支持的站点，默认关闭。
 - `group_download_mode`：群聊默认下载权限模式，`all` / `whitelist` / `blacklist`；只影响自动下载，显式 `/get N` 或 `/savebili` 不受限。
 - `group_download_list`：群号列表，白名单/黑名单模式下使用。
+- `auto_download_groups`：自动下载群白名单。列表中的群检测到视频链接会直接下载，不需要 @ 或指令，请谨慎添加。
 - `private_download_enabled`：私聊是否允许默认自动下载，默认开启。
 - `parse_all_group_messages`：群聊无需 @ 也解析并缓存链接（不自动下载；回复「下载」或发送 `/get N` 获取文件），默认关闭。
 - `parse_template`：自定义解析文本模板，留空使用内置文案；支持 `{image}` 等占位符。

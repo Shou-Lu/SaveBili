@@ -115,6 +115,7 @@ createApp({
             ytdlp_allow_any_site: false,
             group_download_mode: 'all',
             group_download_list: '',
+            auto_download_groups: '',
             private_download_enabled: true,
             parse_all_group_messages: false,
             parse_template: '',
@@ -416,6 +417,7 @@ createApp({
                 configForm.ytdlp_allow_any_site = data.config.ytdlp_allow_any_site === true;
                 configForm.group_download_mode = data.config.group_download_mode || 'all';
                 configForm.group_download_list = (data.config.group_download_list || []).join('\n');
+                configForm.auto_download_groups = (data.config.auto_download_groups || []).join('\n');
                 configForm.private_download_enabled = data.config.private_download_enabled !== false;
                 configForm.parse_all_group_messages = data.config.parse_all_group_messages === true;
                 configForm.parse_template = data.config.parse_template || '';
@@ -436,6 +438,7 @@ createApp({
                     ytdlp_allow_any_site: configForm.ytdlp_allow_any_site,
                     group_download_mode: configForm.group_download_mode,
                     group_download_list: configForm.group_download_list,
+                    auto_download_groups: configForm.auto_download_groups,
                     private_download_enabled: configForm.private_download_enabled,
                     parse_all_group_messages: configForm.parse_all_group_messages,
                     parse_template: configForm.parse_template,

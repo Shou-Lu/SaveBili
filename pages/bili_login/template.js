@@ -251,7 +251,7 @@ export const TEMPLATE = `
                 <h2>群聊与解析</h2>
                 <p class="hint">
                     解析始终可用；这里控制哪些群聊默认自动下载。
-                    未开启的群聊仍会回复信息卡片，并提示用 /bdN 按需下载。
+                    未开启的群聊仍会回复信息卡片，并提示用 /get N 按需下载。
                 </p>
                 <label>群聊下载权限</label>
                 <select v-model="configForm.group_download_mode">
@@ -261,10 +261,15 @@ export const TEMPLATE = `
                 </select>
                 <label>群号列表（白名单/黑名单模式下使用）</label>
                 <textarea v-model="configForm.group_download_list" rows="4" placeholder="每行一个群号，也可以用逗号分隔"></textarea>
+                <label>自动下载群白名单（无需 @ 或指令）</label>
+                <textarea v-model="configForm.auto_download_groups" rows="4" placeholder="每行一个群号，也可以用逗号分隔"></textarea>
+                <p class="hint">
+                    列表中的群检测到视频链接会直接解析并下载，不需要 @ 机器人或发送指令，请谨慎添加。
+                </p>
                 <label><input type="checkbox" v-model="configForm.private_download_enabled"> 私聊允许默认下载</label>
                 <label><input type="checkbox" v-model="configForm.parse_all_group_messages"> 群聊中无需 @ 也解析链接（仅解析，不自动下载）</label>
                 <p class="hint">
-                    开启后，普通群消息里的视频链接会解析并缓存；回复「下载」或发送 /bdN 即可下载。
+                    开启后，普通群消息里的视频链接会解析并缓存；回复「下载」或发送 /get N 即可下载。
                 </p>
                 <button @click="saveConfig" :disabled="configLoading">{{ configLoading ? '保存中...' : '保存配置' }}</button>
             </div>

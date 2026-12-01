@@ -60,6 +60,12 @@
     "default": [],
     "hint": "填写群号，支持多个；群号可在机器人日志或平台后台查看。"
   },
+  "auto_download_groups": {
+    "type": "list",
+    "description": "自动下载群白名单（无需 @ 或指令）",
+    "default": [],
+    "hint": "列表中的群检测到视频链接会直接解析并下载，不需要 @ 机器人或发送指令；请谨慎添加。"
+  },
   "private_download_enabled": {
     "type": "bool",
     "description": "私聊是否允许默认自动下载",

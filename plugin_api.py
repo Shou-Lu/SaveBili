@@ -790,6 +790,7 @@ class PluginAPI:
                 "ytdlp_allow_any_site": self.plugin.ytdlp_allow_any_site,
                 "group_download_mode": self.plugin.group_download_mode,
                 "group_download_list": self.plugin.group_download_list,
+                "auto_download_groups": self.plugin.auto_download_groups,
                 "private_download_enabled": self.plugin.private_download_enabled,
                 "parse_all_group_messages": self.plugin.parse_all_group_messages,
                 "parse_template": self.plugin.parse_template,
@@ -826,6 +827,10 @@ class PluginAPI:
         if "group_download_list" in data:
             self.plugin.group_download_list = self.plugin._normalize_group_list(
                 data.get("group_download_list")
+            )
+        if "auto_download_groups" in data:
+            self.plugin.auto_download_groups = self.plugin._normalize_group_list(
+                data.get("auto_download_groups")
             )
         if "private_download_enabled" in data:
             self.plugin.private_download_enabled = bool(data["private_download_enabled"])

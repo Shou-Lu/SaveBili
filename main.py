@@ -136,6 +136,7 @@ class SaveAnyBilibiliDownloader(Star):
         self.private_download_enabled = True
         self.parse_all_group_messages = False
         self.parse_template = ""                  # 自定义解析文本模板，空 = 内置文案
+        self.auto_download_groups = []            # 无需 @/指令，检测到链接直接下载的群
 
         if config:
             self.download_dir = self._resolve_download_dir(config.get("download_dir"))
@@ -161,6 +162,9 @@ class SaveAnyBilibiliDownloader(Star):
                 config.get("parse_all_group_messages", self.parse_all_group_messages)
             )
             self.parse_template = str(config.get("parse_template", "") or "").strip()
+            self.auto_download_groups = self._normalize_group_list(
+                config.get("auto_download_groups", self.auto_download_groups)
+            )
 
         self._load_plugin_config()
         self.cookies = []
@@ -352,6 +356,14 @@ class SaveAnyBilibiliDownloader(Star):
         if mode == "blacklist":
             return not listed
         return True
+
+    def is_auto_download_group(self, event: AstrMessageEvent) -> bool:
+        """群是否在「无需 @/指令自动下载」白名单中。"""
+        try:
+            group_id = str(event.get_group_id() or "").strip()
+        except Exception:
+            group_id = ""
+        return bool(group_id) and group_id in (self.auto_download_groups or [])
 
     @staticmethod
     def build_download_denied_note(parse_only: bool) -> str:
@@ -573,6 +585,10 @@ class SaveAnyBilibiliDownloader(Star):
                     self.parse_all_group_messages = bool(data.get("parse_all_group_messages"))
                 if "parse_template" in data:
                     self.parse_template = str(data.get("parse_template") or "").strip()
+                if "auto_download_groups" in data:
+                    self.auto_download_groups = self._normalize_group_list(
+                        data.get("auto_download_groups")
+                    )
             except Exception as e:
                 logger.error(f"加载插件本地配置失败: {e}")
 
@@ -597,6 +613,7 @@ class SaveAnyBilibiliDownloader(Star):
             "private_download_enabled": self.private_download_enabled,
             "parse_all_group_messages": self.parse_all_group_messages,
             "parse_template": self.parse_template,
+            "auto_download_groups": self.auto_download_groups,
         }
         try:
             tmp_file = cfg_file.with_name(cfg_file.name + ".tmp")
@@ -1302,14 +1319,26 @@ class SaveAnyBilibiliDownloader(Star):
                 event.stop_event()
             return
 
+        # 指令交给对应的指令处理器；唤醒前缀被框架剥离后消息可能以指令名开头
+        if re.match(r"^/?(?:savebili|parse|解析|groupid|群号)(?:\s|$)", message):
+            return
+
+        group_id = str(event.get_group_id() or "").strip()
+        # 自动下载群白名单：检测到链接就直接解析并下载，不需要 @ 或指令
+        if self.is_auto_download_group(event):
+            target = self.extract_media_target(message)
+            if target:
+                try:
+                    async for result in self._handle_request(event, target, explicit=True):
+                        yield result
+                finally:
+                    event.stop_event()
+                return
+
         # 解析全局可用：群聊默认需要 @ 机器人；开启 parse_all_group_messages 后，
         # 普通群消息里的链接也会被解析（未 @ 时只解析、不下载）。
         is_wake = bool(event.is_at_or_wake_command)
-        group_id = str(event.get_group_id() or "").strip()
         if not is_wake and not (self.parse_all_group_messages and group_id):
-            return
-        # 指令交给对应的指令处理器；唤醒前缀被框架剥离后消息可能以指令名开头
-        if re.match(r"^/?(?:savebili|parse|解析|groupid|群号)(?:\s|$)", message):
             return
         target = self.extract_media_target(message)
         if not target:
