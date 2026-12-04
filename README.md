@@ -167,6 +167,18 @@ QQ 官方机器人接入方式：
 - `parse_all_group_messages`：群聊无需 @ 也解析并缓存链接（不自动下载；回复「下载」或发送 `/get N` 获取文件），默认关闭。
 - `parse_template`：自定义解析文本模板，留空使用内置文案；支持 `{image}` 等占位符。
 
+## 项目结构
+
+- `main.py`：插件入口、指令与事件处理、下载编排
+- `storage.py`：数据目录、配置、Cookie、统计、解析历史 / 待下载缓存
+- `ffmpeg_tools.py`：FFmpeg 探测、下载、校验与合并
+- `bilibili_api.py`：B 站视频 / 番剧 / 播放地址 API
+- `url_utils.py`：链接识别、短链解析、输入类型判断
+- `media_utils.py`：解析卡片文案、占位符模板、消息组件拼装
+- `ytdlp_downloader.py`：yt-dlp 多平台下载
+- `plugin_api.py`：Web 管理页 API
+- `pages/bili_login/`：Web 管理页前端
+
 ## 依赖
 
 - `aiohttp`、`quart`、`qrcode[pil]`、`Pillow`：B 站解析、扫码登录与 Web 管理页。
