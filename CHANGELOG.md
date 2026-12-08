@@ -10,6 +10,10 @@
 
 - 拆分 `main.py`：数据/FFmpeg/URL/B 站 API/媒体工具拆为独立模块，`main.py` 仅保留插件逻辑与事件处理。
 
+### 修复
+
+- 修正 WebUI 中插件名称显示不一致：类名由 `SaveAnyBilibiliDownloader` 改为 `SaveBiliDownloader`，移除旧式 `@register`，统一使用 `SaveBili`。
+
 ## [1.3.4] - 2026-12-02
 
 自动下载群白名单与指令统一。

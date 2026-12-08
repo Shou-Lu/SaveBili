@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import filter, AstrMessageEvent
-from astrbot.api.star import Context, Star, register
+from astrbot.api.star import Context, Star
 import astrbot.api.message_components as Comp
 
 from .plugin_api import PluginAPI
@@ -34,21 +34,21 @@ from .ytdlp_downloader import (
     ytdlp_version,
 )
 
-gk_art = r"""//       ________ __    _____    __                  __   _
-//      / ____/ //_/   / ___/   / /_   __  __   ____/ /  (_)  ____
-//     / / __/ ,<      \__ \   / __/  / / / /  / __  /  / /  / __ \
-//    / /_/ / /| |    ___/ /  / /_   / /_/ /  / /_/ /  / /  / /_/ /
-//    \____/_/ |_|   /____/   \__/   \__,_/   \__,_/  /_/   \____/
+gk_art = r"""
+ ________  ________  ___      ___ _______   ________  ___  ___       ___
+|\   ____\|\   __  \|\  \    /  /|\  ___ \ |\   __  \|\  \|\  \     |\  \
+\ \  \___|\ \  \|\  \ \  \  /  / | \   __/|\ \  \|\ /\ \  \ \  \    \ \  \
+ \ \_____  \ \   __  \ \  \/  / / \ \  \_|/_\ \   __  \ \  \ \  \    \ \  \
+  \|____|\  \ \  \ \  \ \    / /   \ \  \_|\ \ \  \|\  \ \  \ \  \____\ \  \
+    ____\_\  \ \__\ \__\ \__/ /     \ \_______\ \_______\ \__\ \_______\ \__\
+   |\_________\|__|\|__|\|__|/       \|_______|\|_______|\|__|\|_______|\|__|
+   \|_________|
 """
 
 logger.info(gk_art)
 
 
-@register("astrbot_plugin_bili_downloader", "守禄",
-          "B 站原生解析 + yt-dlp 多平台下载，支持视频/番剧/专栏/收藏夹/合集/动态与抖音等站点，多 Cookie 管理",
-          "1.3.5",
-          "https://github.com/shou-lu/SaveBili")
-class SaveAnyBilibiliDownloader(StorageMixin, FFmpegMixin, BilibiliMixin, UrlMixin, MediaMixin, Star):
+class SaveBiliDownloader(StorageMixin, FFmpegMixin, BilibiliMixin, UrlMixin, MediaMixin, Star):
 
     def __init__(self, context: Context, config: AstrBotConfig | None = None):
         super().__init__(context)
