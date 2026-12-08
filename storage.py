@@ -17,7 +17,8 @@ class StorageMixin:
     """数据目录、配置、Cookie、统计与解析历史/待下载缓存。"""
 
     # ============ 数据目录 ============
-    PLUGIN_DIR_NAME = "astrbot_plugin_bili_downloader"
+    PLUGIN_DIR_NAME = "astrbot_plugin_savebili_download"
+    PREVIOUS_DIR_NAME = "astrbot_plugin_bili_downloader"
     LEGACY_DIR_NAME = "saveany_bilibili_downloader"
 
     def _get_data_dir(self, context: Context) -> Path:
@@ -34,28 +35,42 @@ class StorageMixin:
         return data_dir
 
     def _migrate_legacy_data(self, target: Path, context: Context) -> None:
-        """把旧版数据目录（saveany_bilibili_downloader）里的文件迁移一次。"""
+        """把旧版数据目录里的文件迁移一次。
+
+        依次尝试上一版插件目录（astrbot_plugin_bili_downloader）和更早的
+        saveany_bilibili_downloader，保证改名后 Cookie 与配置不丢失。
+        """
         if (target / "cookies.json").exists():
             return
+        sources = []
         try:
-            legacy = self._legacy_data_dir(context, create=False)
+            sources.append(Path(StarTools.get_data_dir(self.PREVIOUS_DIR_NAME)))
+        except Exception as e:
+            logger.warning(f"[路径] 定位上一版数据目录失败: {e}")
+        try:
+            sources.append(self._legacy_data_dir(context, create=False))
         except Exception:
-            return
-        if legacy == target:
-            return
-        migrated = []
-        for name in ("cookies.json", "plugin_config.json", "stats.json"):
-            source = legacy / name
-            if source.is_file():
+            pass
+        target.mkdir(parents=True, exist_ok=True)
+        for legacy in sources:
+            if legacy == target or not legacy.is_dir():
+                continue
+            migrated = []
+            for name in ("cookies.json", "plugin_config.json", "stats.json"):
+                source = legacy / name
+                dest = target / name
+                if not source.is_file() or dest.exists():
+                    continue
                 try:
-                    shutil.copy2(source, target / name)
+                    shutil.copy2(source, dest)
                     if name == "cookies.json" and os.name != "nt":
-                        os.chmod(target / name, 0o600)
+                        os.chmod(dest, 0o600)
                     migrated.append(name)
                 except Exception as e:
                     logger.warning(f"[路径] 迁移 {name} 失败: {e}")
-        if migrated:
-            logger.info(f"[路径] 已从旧目录迁移数据: {legacy} -> {target} ({', '.join(migrated)})")
+            if migrated:
+                logger.info(f"[路径] 已从旧目录迁移数据: {legacy} -> {target} ({', '.join(migrated)})")
+                return
 
     def _legacy_data_dir(self, context: Context, create: bool = True) -> Path:
         """旧版多候选路径探测（仅用于兼容与数据迁移）。"""

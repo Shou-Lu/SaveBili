@@ -2,6 +2,13 @@
 
 本项目的重要变更记录在此文件中。
 
+## [1.3.6] - 2026-12-08
+
+### 变更
+
+- 插件英文名同步为 `astrbot_plugin_savebili_download`，仓库地址同步为 <https://github.com/shou-lu/astrbot_plugin_savebili_download>。
+- 数据目录切换到新插件名，并自动从 `astrbot_plugin_bili_downloader` / `saveany_bilibili_downloader` 迁移 Cookie、配置与统计文件。
+
 ## [1.3.5] - 2026-12-04
 
 代码结构拆分。

@@ -169,7 +169,7 @@ class SaveBiliDownloader(StorageMixin, FFmpegMixin, BilibiliMixin, UrlMixin, Med
             logger.warning(f"[初始化] 创建下载目录失败: {e}")
         self.plugin_api.register(self.context)
         logger.info(
-            f"视频下载插件已启动 (1.3.5) 下载目录: {self.download_dir} | "
+            f"视频下载插件已启动 (1.3.6) 下载目录: {self.download_dir} | "
             f"yt-dlp: {ytdlp_version() or '未安装'}"
         )
         # 探测是全异步的（create_subprocess_exec），不会阻塞事件循环

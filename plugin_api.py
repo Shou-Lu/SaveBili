@@ -14,7 +14,7 @@ from quart import jsonify, request
 
 from astrbot.api import logger
 
-PLUGIN_NAME = "astrbot_plugin_bili_downloader"
+PLUGIN_NAME = "astrbot_plugin_savebili_download"
 # 所有出站请求都带超时，避免网络异常时挂住事件循环
 BILI_TIMEOUT = aiohttp.ClientTimeout(total=15, connect=8, sock_read=10)
 QR_LOGIN_TIMEOUT = 180
